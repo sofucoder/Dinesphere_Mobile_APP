@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import java.util.List;
 
 public class ChefAdapter extends RecyclerView.Adapter<ChefAdapter.ChefViewHolder> {
@@ -26,23 +27,33 @@ public class ChefAdapter extends RecyclerView.Adapter<ChefAdapter.ChefViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull ChefViewHolder holder, int position) {
-        // Use modulo to loop through the list
+        if (chefList == null || chefList.isEmpty()) return;
+
+        // Use modulo for infinite scroll
         Chef chef = chefList.get(position % chefList.size());
-        holder.chefName.setText(chef.getName());
-        holder.chefTitle.setText(chef.getTitle());
-        holder.chefImage.setImageResource(chef.getImageResource());
+        holder.chefName.setText(chef.name);
+        holder.chefTitle.setText(chef.role);
+
+        // Load image from cloud URL
+        if (chef.imageUrl != null && !chef.imageUrl.isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(chef.imageUrl)
+                    .placeholder(R.drawable.hero_bg)
+                    .centerCrop()
+                    .into(holder.chefImage);
+        } else {
+            holder.chefImage.setImageResource(R.drawable.hero_bg);
+        }
     }
 
     @Override
     public int getItemCount() {
-        // Return a large value to simulate infinite scrolling
-        return Integer.MAX_VALUE;
+        return (chefList != null && !chefList.isEmpty()) ? Integer.MAX_VALUE : 0;
     }
 
     static class ChefViewHolder extends RecyclerView.ViewHolder {
         ImageView chefImage;
-        TextView chefName;
-        TextView chefTitle;
+        TextView chefName, chefTitle;
 
         public ChefViewHolder(@NonNull View itemView) {
             super(itemView);

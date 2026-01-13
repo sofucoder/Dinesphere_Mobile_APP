@@ -1,6 +1,7 @@
 package com.example.dinesphere;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -60,14 +61,20 @@ public class AdminOrdersActivity extends AppCompatActivity {
                         orderList.add(order);
                     }
                 }
-                // Show newest orders at the top
                 Collections.reverse(orderList);
                 adapter.notifyDataSetChanged();
+                
+                if (orderList.isEmpty()) {
+                    Toast.makeText(AdminOrdersActivity.this, "No orders found in database", Toast.LENGTH_SHORT).show();
+                }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(AdminOrdersActivity.this, "Error loading orders", Toast.LENGTH_SHORT).show();
+                // This is where your error is coming from. 
+                // Log the exact error code to see why (Permission Denied, etc.)
+                Log.e("FirebaseOrders", "Error: " + error.getMessage());
+                Toast.makeText(AdminOrdersActivity.this, "Permission Denied: Make sure you are logged in as admin", Toast.LENGTH_LONG).show();
             }
         });
     }

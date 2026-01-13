@@ -6,23 +6,23 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.bumptech.glide.Glide;
 
 public class SpecialContentFragment extends Fragment {
 
     private static final String ARG_TITLE = "title";
     private static final String ARG_DESCRIPTION = "description";
-    private static final String ARG_IMAGE_RES = "image_res";
+    private static final String ARG_IMAGE_URL = "image_url";
 
-    public static SpecialContentFragment newInstance(String title, String description, int imageRes) {
+    public static SpecialContentFragment newInstance(String title, String description, String imageUrl) {
         SpecialContentFragment fragment = new SpecialContentFragment();
         Bundle args = new Bundle();
         args.putString(ARG_TITLE, title);
         args.putString(ARG_DESCRIPTION, description);
-        args.putInt(ARG_IMAGE_RES, imageRes);
+        args.putString(ARG_IMAGE_URL, imageUrl);
         fragment.setArguments(args);
         return fragment;
     }
@@ -44,7 +44,20 @@ public class SpecialContentFragment extends Fragment {
 
             titleTextView.setText(getArguments().getString(ARG_TITLE));
             descriptionTextView.setText(getArguments().getString(ARG_DESCRIPTION));
-            imageView.setImageResource(getArguments().getInt(ARG_IMAGE_RES));
+            
+            String imgUrl = getArguments().getString(ARG_IMAGE_URL);
+            
+            // --- NEW: Dynamic Loading with Glide ---
+            if (imgUrl != null && !imgUrl.isEmpty()) {
+                Glide.with(this)
+                        .load(imgUrl)
+                        .placeholder(R.drawable.hero_bg)
+                        .error(R.drawable.hero_bg)
+                        .centerCrop()
+                        .into(imageView);
+            } else {
+                imageView.setImageResource(R.drawable.hero_bg);
+            }
         }
     }
 }

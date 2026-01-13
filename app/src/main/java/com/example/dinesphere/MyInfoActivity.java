@@ -2,6 +2,7 @@ package com.example.dinesphere;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -11,6 +12,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -19,8 +21,11 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.bottomnavigation.LabelVisibilityMode;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -28,7 +33,9 @@ import java.util.Locale;
 public class MyInfoActivity extends AppCompatActivity {
 
     private final String DB_URL = "https://dinesphere-20fee-default-rtdb.firebaseio.com/";
+    private final String ADMIN_EMAIL = "dinesphere1@gmail.com";
     private String userEmail;
+    private String cloudAdminPin = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,18 +45,15 @@ public class MyInfoActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar_my_info);
         setSupportActionBar(toolbar);
 
-        // --- Transparent Toolbar Scroll Effect ---
+        fetchAdminPin();
+
         AppBarLayout appBarLayout = findViewById(R.id.appBarLayout_my_info);
         NestedScrollView scrollView = findViewById(R.id.myInfoScrollView);
         scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
-            if (scrollY > 0) {
-                appBarLayout.setBackgroundColor(getResources().getColor(R.color.brand_gold));
-            } else {
-                appBarLayout.setBackgroundColor(Color.TRANSPARENT);
-            }
+            if (scrollY > 0) appBarLayout.setBackgroundColor(getResources().getColor(R.color.brand_gold));
+            else appBarLayout.setBackgroundColor(Color.TRANSPARENT);
         });
 
-        // --- Display User Info ---
         TextView userInfoName = findViewById(R.id.userInfoName);
         TextView userInfoEmail = findViewById(R.id.userInfoEmail);
         
@@ -60,43 +64,35 @@ public class MyInfoActivity extends AppCompatActivity {
         userInfoName.setText(fullName);
         userInfoEmail.setText(userEmail);
 
-        // --- Feedback Form ---
-        EditText feedbackEditText = findViewById(R.id.feedbackEditText);
-        Button submitFeedbackButton = findViewById(R.id.submitFeedbackButton);
+        Button btnAdminShortcut = findViewById(R.id.btnAdminShortcut);
+        if (ADMIN_EMAIL.equalsIgnoreCase(userEmail)) {
+            btnAdminShortcut.setVisibility(View.VISIBLE);
+            btnAdminShortcut.setOnClickListener(v -> showAdminPinDialog());
+        }
 
-        submitFeedbackButton.setOnClickListener(v -> {
+        EditText feedbackEditText = findViewById(R.id.feedbackEditText);
+        findViewById(R.id.submitFeedbackButton).setOnClickListener(v -> {
             String message = feedbackEditText.getText().toString().trim();
-            if (TextUtils.isEmpty(message)) {
-                Toast.makeText(this, "Please write your feedback first", Toast.LENGTH_SHORT).show();
-            } else {
-                sendFeedbackToCloud(message, feedbackEditText);
-            }
+            if (!TextUtils.isEmpty(message)) sendFeedbackToCloud(message, feedbackEditText);
         });
 
-        // --- NEW: LOGOUT BUTTON LOGIC ---
-        // Assuming there's a button in your layout or we add one programmatically. 
-        // I will add a Logout button to the layout now.
         findViewById(R.id.logoutButton).setOnClickListener(v -> {
-            // 1. Clear Local Session
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.clear();
-            editor.apply();
-
-            // 2. Sign out from Firebase
+            getSharedPreferences("user_prefs", MODE_PRIVATE).edit().clear().apply();
             FirebaseAuth.getInstance().signOut();
-
-            // 3. Go back to Login
-            Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(MyInfoActivity.this, LoginActivity.class);
+            Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         });
 
-        // --- Bottom Navigation ---
+        // --- UNIFIED BOTTOM NAV: Oval, Black Icon, White Text ---
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation_my_info);
+        bottomNav.setItemActiveIndicatorEnabled(true);
+        bottomNav.setItemActiveIndicatorColor(ColorStateList.valueOf(getResources().getColor(R.color.brand_gold)));
+        bottomNav.setItemIconTintList(getResources().getColorStateList(R.color.bottom_nav_item_color)); 
+        bottomNav.setItemTextColor(getResources().getColorStateList(R.color.bottom_nav_text_color));
         bottomNav.setLabelVisibilityMode(LabelVisibilityMode.LABEL_VISIBILITY_LABELED);
-        bottomNav.setSelectedItemId(R.id.nav_info);
+        bottomNav.setSelectedItemId(R.id.nav_info); // SET SELECTED ITEM
 
         bottomNav.setOnNavigationItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -109,25 +105,37 @@ public class MyInfoActivity extends AppCompatActivity {
         });
     }
 
+    private void fetchAdminPin() {
+        FirebaseDatabase.getInstance(DB_URL).getReference("admin_pin").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot snapshot) { if (snapshot.exists()) cloudAdminPin = snapshot.getValue().toString(); }
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    private void showAdminPinDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_Dinesphere_Dialog);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_admin_login, null);
+        builder.setView(dialogView);
+        final AlertDialog dialog = builder.create();
+        dialogView.findViewById(R.id.btnVerifyPin).setOnClickListener(v -> {
+            if (cloudAdminPin.equals(((EditText)dialogView.findViewById(R.id.adminPinEditText)).getText().toString())) {
+                dialog.dismiss();
+                startActivity(new Intent(this, AdminDashboardActivity.class));
+            } else Toast.makeText(this, "Incorrect PIN", Toast.LENGTH_SHORT).show();
+        });
+        dialog.show();
+    }
+
     private void sendFeedbackToCloud(String message, EditText et) {
         DatabaseReference feedbackRef = FirebaseDatabase.getInstance(DB_URL).getReference("feedback");
-        String feedbackId = feedbackRef.push().getKey();
+        String id = feedbackRef.push().getKey();
         String date = new SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.getDefault()).format(new Date());
-
-        Feedback feedback = new Feedback(feedbackId, userEmail, message, date);
-
-        if (feedbackId != null) {
-            feedbackRef.child(feedbackId).setValue(feedback).addOnSuccessListener(aVoid -> {
-                showFancySuccessDialog();
-                et.setText("");
-            });
-        }
+        if (id != null) feedbackRef.child(id).setValue(new Feedback(id, userEmail, message, date)).addOnSuccessListener(aVoid -> { showFancySuccessDialog(); et.setText(""); });
     }
 
     private void showFancySuccessDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_Dinesphere_Dialog);
-        LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_feedback_success, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_feedback_success, null);
         builder.setView(dialogView);
         final AlertDialog dialog = builder.create();
         dialogView.findViewById(R.id.btnOkFeedback).setOnClickListener(v -> dialog.dismiss());

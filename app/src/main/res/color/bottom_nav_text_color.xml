@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- WHITE color when item is selected for better visibility -->
+    <item android:color="#FFFFFF" android:state_checked="true" />
+    <!-- GREY color when item is not selected -->
+    <item android:color="#AAAAAA" />
+</selector>

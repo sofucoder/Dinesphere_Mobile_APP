@@ -1,25 +1,17 @@
 package com.example.dinesphere;
 
 public class Chef {
-    private String name;
-    private String title;
-    private int imageResource;
+    public String id;
+    public String name;
+    public String role;
+    public String imageUrl;
 
-    public Chef(String name, String title, int imageResource) {
+    public Chef() {}
+
+    public Chef(String id, String name, String role, String imageUrl) {
+        this.id = id;
         this.name = name;
-        this.title = title;
-        this.imageResource = imageResource;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getImageResource() {
-        return imageResource;
+        this.role = role;
+        this.imageUrl = imageUrl;
     }
 }

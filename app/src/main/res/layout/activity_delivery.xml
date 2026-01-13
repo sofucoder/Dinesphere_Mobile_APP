@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:context=".DeliveryActivity">
 
-    <!-- Background Image and Overlay -->
+    <!-- Background -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -23,44 +23,34 @@
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
         app:elevation="0dp">
-
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar_delivery"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@android:drawable/ic_menu_revert"
-            app:title="Order for Delivery"
+            app:title="Delivery Details"
             app:titleTextColor="@android:color/white" />
-
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/deliveryScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/appBarLayout_delivery">
+        android:layout_below="@id/appBarLayout_delivery"
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Delivery Information"
-                android:textColor="@android:color/white"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="16dp"/>
+            android:orientation="vertical">
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/nameEditText_delivery"
                     android:layout_width="match_parent"
@@ -73,8 +63,9 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:textColorHint="#CCCCCC">
+                android:layout_marginBottom="24dp"
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/phoneEditText_delivery"
                     android:layout_width="match_parent"
@@ -84,74 +75,95 @@
                     android:textColor="@android:color/white" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#33FFFFFF"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Delivery Address"
+                android:textColor="@color/brand_gold"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- NEW: MAP PIN BUTTON -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPickOnMap"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:padding="14dp"
+                android:text="Set Delivery Location on Map"
+                android:textColor="@color/brand_gold"
+                app:icon="@android:drawable/ic_dialog_map"
+                app:iconTint="@color/brand_gold"
+                app:strokeColor="@color/brand_gold" />
+
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/addressEditText_delivery"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Address Line 1 (Street, Area)"
+                    android:hint="Exact Address / Room No."
                     android:textColor="@android:color/white" />
             </com.google.android.material.textfield.TextInputLayout>
-            
-            <LinearLayout
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                 android:layout_marginBottom="24dp">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                android:layout_marginBottom="12dp"
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/cityEditText_delivery"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:textColorHint="#CCCCCC">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/cityEditText_delivery"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="City"
-                        android:textColor="@android:color/white" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    android:hint="City (e.g. Arbaminch)"
+                    android:textColor="@android:color/white" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                     android:layout_weight=".6"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="32dp"
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/postalCodeEditText_delivery"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColorHint="#CCCCCC">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/postalCodeEditText_delivery"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Postal Code"
-                        android:inputType="number"
-                        android:textColor="@android:color/white" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-            </LinearLayout>
+                    android:hint="Postal Code (Optional)"
+                    android:textColor="@android:color/white" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Choose Your Items"
-                android:textColor="@android:color/white"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:text="Select food from the menu below to add to delivery"
+                android:textColor="#AAAAAA"
+                android:gravity="center"
+                android:layout_marginBottom="16dp"
+                android:textSize="12sp" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/deliveryMenuRecyclerView"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
 </RelativeLayout>

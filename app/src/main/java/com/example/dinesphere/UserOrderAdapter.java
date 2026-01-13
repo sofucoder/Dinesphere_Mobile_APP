@@ -1,7 +1,5 @@
 package com.example.dinesphere;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.FirebaseDatabase;
 import java.util.List;
 
@@ -33,26 +32,47 @@ public class UserOrderAdapter extends RecyclerView.Adapter<UserOrderAdapter.User
     @Override
     public void onBindViewHolder(@NonNull UserOrderViewHolder holder, int position) {
         Order order = orderList.get(position);
-        
+        if (order == null) return;
+
         holder.tvDate.setText(order.date);
         holder.tvTotal.setText(String.format("Total: %.2f Birr", order.totalAmount));
+        holder.tvOrderType.setText(order.orderType != null ? order.orderType : "Order");
 
-        // --- NEW: Friendly Customer Labels ---
-        if ("Seen".equals(order.status)) {
+        // --- NEW: Format Item Summary (e.g., Burger x2, Coffee x1) ---
+        StringBuilder itemsSummary = new StringBuilder("Items: ");
+        if (order.items != null && !order.items.isEmpty()) {
+            for (int i = 0; i < order.items.size(); i++) {
+                CartItem item = order.items.get(i);
+                if (item.getFood() != null) {
+                    itemsSummary.append(item.getFood().getName())
+                                .append(" x")
+                                .append(item.getQuantity());
+                    if (i < order.items.size() - 1) {
+                        itemsSummary.append(", ");
+                    }
+                }
+            }
+        } else {
+            itemsSummary.append("No items details");
+        }
+        holder.tvItems.setText(itemsSummary.toString());
+
+        // Status coloring
+        if ("Order confirmed by Cafe".equals(order.status) || "Seen".equals(order.status)) {
             holder.tvStatus.setText("Order confirmed by Cafe");
             holder.tvStatus.setTextColor(Color.GREEN);
         } else {
-            holder.tvStatus.setText("Preparing your order...");
-            holder.tvStatus.setTextColor(Color.parseColor("#B89860")); // Brand Gold
+            holder.tvStatus.setText("Preparing your food...");
+            holder.tvStatus.setTextColor(Color.parseColor("#B89860"));
         }
 
         holder.btnDelete.setOnClickListener(v -> {
-            SharedPreferences prefs = v.getContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-            String userId = prefs.getString("user_full_name", "GuestUser");
-
-            FirebaseDatabase.getInstance(DB_URL).getReference("user_history")
-                    .child(userId).child(order.orderId).removeValue()
-                    .addOnSuccessListener(aVoid -> Toast.makeText(v.getContext(), "History Removed", Toast.LENGTH_SHORT).show());
+            String uid = FirebaseAuth.getInstance().getUid();
+            if (uid != null) {
+                FirebaseDatabase.getInstance(DB_URL).getReference("user_history")
+                        .child(uid).child(order.orderId).removeValue()
+                        .addOnSuccessListener(aVoid -> Toast.makeText(v.getContext(), "History Removed", Toast.LENGTH_SHORT).show());
+            }
         });
     }
 
@@ -62,7 +82,7 @@ public class UserOrderAdapter extends RecyclerView.Adapter<UserOrderAdapter.User
     }
 
     static class UserOrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvDate, tvTotal, tvStatus;
+        TextView tvDate, tvTotal, tvStatus, tvOrderType, tvItems;
         ImageButton btnDelete;
 
         public UserOrderViewHolder(@NonNull View itemView) {
@@ -70,6 +90,8 @@ public class UserOrderAdapter extends RecyclerView.Adapter<UserOrderAdapter.User
             tvDate = itemView.findViewById(R.id.tvUserOrderDate);
             tvTotal = itemView.findViewById(R.id.tvUserOrderTotal);
             tvStatus = itemView.findViewById(R.id.tvUserOrderStatus);
+            tvOrderType = itemView.findViewById(R.id.tvUserOrderType);
+            tvItems = itemView.findViewById(R.id.tvUserOrderItems);
             btnDelete = itemView.findViewById(R.id.btnDeleteUserOrder);
         }
     }

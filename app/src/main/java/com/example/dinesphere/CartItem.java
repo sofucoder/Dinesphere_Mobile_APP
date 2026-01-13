@@ -1,13 +1,11 @@
 package com.example.dinesphere;
 
-import java.io.Serializable;
-
-public class CartItem implements Serializable {
+public class CartItem {
     private Food food;
     private int quantity;
     private String orderType;
 
-    // --- CRITICAL FIX FOR FIREBASE ---
+    // --- CRITICAL: Firebase requires this constructor ---
     public CartItem() {}
 
     public CartItem(Food food, int quantity, String orderType) {
@@ -16,19 +14,10 @@ public class CartItem implements Serializable {
         this.orderType = orderType;
     }
 
-    public Food getFood() {
-        return food;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-
-    public String getOrderType() {
-        return orderType;
-    }
+    public Food getFood() { return food; }
+    public void setFood(Food food) { this.food = food; }
+    public int getQuantity() { return quantity; }
+    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public String getOrderType() { return orderType; }
+    public void setOrderType(String orderType) { this.orderType = orderType; }
 }

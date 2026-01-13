@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical"
     tools:context=".SplashActivity">
 
     <!-- Background Image and Overlay -->
@@ -29,11 +28,12 @@
         android:gravity="center"
         android:orientation="vertical">
 
+        <!-- UPDATED: Using the new Gorgeous AI Logo -->
         <de.hdodenhof.circleimageview.CircleImageView
             android:id="@+id/logoImageView"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:src="@drawable/logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:src="@drawable/app_logo" 
             app:civ_border_color="@color/brand_gold"
             app:civ_border_width="2dp"/>
 
@@ -41,7 +41,7 @@
             android:id="@+id/welcomeTitleContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="16dp">
             <com.example.dinesphere.Typewriter
                 android:id="@+id/welcomeText1"
                 android:layout_width="wrap_content"
@@ -80,7 +80,6 @@
         android:orientation="vertical"
         android:paddingHorizontal="16dp">
 
-        <!-- Card 1 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card1"
             android:layout_width="match_parent"
@@ -119,14 +118,13 @@
                         android:id="@+id/card1_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Browse through a wide variety of dishes and place your order with just a few clicks. It's quick, easy, and hassle-free."
+                        android:text="Browse through a wide variety of dishes and place your order with just a few clicks."
                         android:textColor="#CCCCCC"
                         android:textSize="12sp"/>
                 </LinearLayout>
             </RelativeLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 2 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card2"
             android:layout_width="match_parent"
@@ -157,7 +155,7 @@
                         android:id="@+id/card2_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Table Reservations Made Easy"
+                        android:text="Table Reservations"
                         android:textColor="@color/brand_gold"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -165,14 +163,13 @@
                         android:id="@+id/card2_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Reserve a table at your favorite cafe or restaurant with real-time availability, ensuring you never miss out on a perfect dining experience."
+                        android:text="Reserve a table with real-time availability, ensuring you never miss a dining experience."
                         android:textColor="#CCCCCC"
                         android:textSize="12sp"/>
                 </LinearLayout>
             </RelativeLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 3 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card3"
             android:layout_width="match_parent"
@@ -203,7 +200,7 @@
                         android:id="@+id/card3_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Customer-Centric Features"
+                        android:text="Premium Experience"
                         android:textColor="@color/brand_gold"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -211,7 +208,7 @@
                         android:id="@+id/card3_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="From personalized recommendations to interactive feedback systems, DineSphere prioritizes your preferences to offer a customized experience."
+                        android:text="Interactive feedback and personalized features to offer you a customized journey."
                         android:textColor="#CCCCCC"
                         android:textSize="12sp"/>
                 </LinearLayout>
@@ -228,6 +225,8 @@
         android:layout_margin="16dp"
         android:backgroundTint="@color/brand_gold"
         android:padding="14dp"
-        android:text="Get Started" />
+        android:text="Get Started" 
+        android:textColor="@android:color/black"
+        android:textStyle="bold" />
 
 </RelativeLayout>

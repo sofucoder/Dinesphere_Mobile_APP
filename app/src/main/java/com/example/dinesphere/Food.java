@@ -1,26 +1,27 @@
 package com.example.dinesphere;
 
-import java.io.Serializable;
-
-public class Food implements Serializable {
+public class Food {
     private String name;
     private double price;
-    private int imageResource;
+    private int imageResourceId;
     private String description;
 
-    // --- CRITICAL FIX FOR FIREBASE ---
+    // --- CRITICAL: No-argument constructor for Firebase ---
     public Food() {}
 
-    public Food(String name, double price, int imageResource, String description) {
+    public Food(String name, double price, int imageResourceId, String description) {
         this.name = name;
         this.price = price;
-        this.imageResource = imageResource;
+        this.imageResourceId = imageResourceId;
         this.description = description;
     }
 
-    // Getters
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public double getPrice() { return price; }
-    public int getImageResource() { return imageResource; }
+    public void setPrice(double price) { this.price = price; }
+    public int getImageResourceId() { return imageResourceId; }
+    public void setImageResourceId(int imageResourceId) { this.imageResourceId = imageResourceId; }
     public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }

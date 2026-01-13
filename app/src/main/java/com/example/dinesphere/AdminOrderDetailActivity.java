@@ -1,5 +1,6 @@
 package com.example.dinesphere;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -19,12 +20,12 @@ import java.util.ArrayList;
 
 public class AdminOrderDetailActivity extends AppCompatActivity {
 
-    private TextView tvId, tvName, tvPhone, tvAddress, tvPayment, tvTotal;
+    private TextView tvId, tvName, tvPhone, tvAddress, tvPayment, tvTotal, tvDetailStatus;
     private Button btnMarkSeen;
     private RecyclerView rvItems;
     private DatabaseReference orderRef;
     private final String DB_URL = "https://dinesphere-20fee-default-rtdb.firebaseio.com/";
-    private String currentUserId = ""; // To track who the order belongs to
+    private String currentUserId = ""; 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +42,7 @@ public class AdminOrderDetailActivity extends AppCompatActivity {
         tvAddress = findViewById(R.id.tvDetailAddress);
         tvPayment = findViewById(R.id.tvDetailPayment);
         tvTotal = findViewById(R.id.tvDetailTotal);
+        tvDetailStatus = findViewById(R.id.tvDetailStatus); // NEW
         btnMarkSeen = findViewById(R.id.btnMarkSeen);
         rvItems = findViewById(R.id.rvOrderDetailItems);
 
@@ -52,21 +54,24 @@ public class AdminOrderDetailActivity extends AppCompatActivity {
             loadOrderDetail();
         }
 
-        // --- NEW: Synchronized Status Update ---
         btnMarkSeen.setOnClickListener(v -> {
-            if (orderRef != null) {
-                // 1. Update Admin Node
-                orderRef.child("status").setValue("Seen");
+            if (orderRef != null && !currentUserId.isEmpty()) {
+                String finalStatus = "Order confirmed by Cafe";
+                
+                // 1. Update Master List
+                orderRef.child("status").setValue(finalStatus);
 
-                // 2. Update User's History Node
-                if (!currentUserId.isEmpty()) {
-                    FirebaseDatabase.getInstance(DB_URL).getReference("user_history")
-                            .child(currentUserId).child(orderId).child("status").setValue("Seen")
-                            .addOnSuccessListener(aVoid -> {
-                                Toast.makeText(this, "Order confirmed and User notified!", Toast.LENGTH_SHORT).show();
-                                finish();
-                            });
-                }
+                // 2. Update User History Node (Triggers UI update on customer phone)
+                FirebaseDatabase.getInstance(DB_URL).getReference("user_history")
+                        .child(currentUserId).child(orderId).child("status").setValue(finalStatus)
+                        .addOnSuccessListener(aVoid -> {
+                            // 3. LIVE UI UPDATE FOR ADMIN
+                            tvDetailStatus.setText("Confirmed");
+                            tvDetailStatus.setTextColor(Color.GREEN);
+                            btnMarkSeen.setVisibility(View.GONE);
+                            
+                            Toast.makeText(this, "Order Confirmed!", Toast.LENGTH_SHORT).show();
+                        });
             }
         });
     }
@@ -77,7 +82,7 @@ public class AdminOrderDetailActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 Order order = snapshot.getValue(Order.class);
                 if (order != null) {
-                    currentUserId = order.userId; // Save user ID for the status update
+                    currentUserId = order.userId; 
                     
                     tvId.setText("Order #" + (order.orderId != null && order.orderId.length() >= 5 ? 
                             order.orderId.substring(order.orderId.length() - 5) : order.orderId));
@@ -87,8 +92,15 @@ public class AdminOrderDetailActivity extends AppCompatActivity {
                     tvPayment.setText("Payment: " + order.paymentMethod);
                     tvTotal.setText(String.format("Total Price: %.2f Birr", order.totalAmount));
 
-                    if ("Seen".equals(order.status)) {
+                    // Show current status correctly
+                    if ("Order confirmed by Cafe".equals(order.status)) {
+                        tvDetailStatus.setText("Confirmed");
+                        tvDetailStatus.setTextColor(Color.GREEN);
                         btnMarkSeen.setVisibility(View.GONE);
+                    } else {
+                        tvDetailStatus.setText("Preparing your food...");
+                        tvDetailStatus.setTextColor(Color.parseColor("#B89860"));
+                        btnMarkSeen.setVisibility(View.VISIBLE);
                     }
 
                     if (order.items != null) {
@@ -97,8 +109,7 @@ public class AdminOrderDetailActivity extends AppCompatActivity {
                     }
                 }
             }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
 }

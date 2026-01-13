@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import java.util.List;
 
 public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHolder> {
@@ -26,16 +27,29 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
 
     @Override
     public void onBindViewHolder(@NonNull EventViewHolder holder, int position) {
-        // Use modulo to loop through the list
+        if (eventList.isEmpty()) return;
+        
+        // Use modulo for infinite scroll logic
         Event event = eventList.get(position % eventList.size());
-        holder.eventTitle.setText(event.getTitle());
-        holder.eventImage.setImageResource(event.getImageResource());
+        holder.eventTitle.setText(event.title);
+
+        // --- NEW: Load Cloud Image using Glide ---
+        if (event.imageUrl != null && !event.imageUrl.isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(event.imageUrl)
+                    .placeholder(R.drawable.hero_bg)
+                    .error(R.drawable.hero_bg)
+                    .centerCrop()
+                    .into(holder.eventImage);
+        } else {
+            holder.eventImage.setImageResource(R.drawable.hero_bg);
+        }
     }
 
     @Override
     public int getItemCount() {
-        // Return a large value to simulate infinite scrolling
-        return Integer.MAX_VALUE;
+        // Return a large value for infinite scrolling, only if list is not empty
+        return (eventList != null && !eventList.isEmpty()) ? Integer.MAX_VALUE : 0;
     }
 
     static class EventViewHolder extends RecyclerView.ViewHolder {

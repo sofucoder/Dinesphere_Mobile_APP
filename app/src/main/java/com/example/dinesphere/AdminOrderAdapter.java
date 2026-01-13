@@ -1,6 +1,7 @@
 package com.example.dinesphere;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,17 +34,19 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Or
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
         Order order = orderList.get(position);
         
-        holder.tvOrderId.setText("Order ID: " + order.orderId);
+        holder.tvOrderId.setText("Order ID: " + (order.orderId != null && order.orderId.length() >= 5 ? 
+                order.orderId.substring(order.orderId.length() - 5) : order.orderId));
         holder.tvDate.setText(order.date);
         holder.tvName.setText("Customer: " + order.name);
         holder.tvTotal.setText(String.format("Total: %.2f Birr", order.totalAmount));
 
-        if ("Seen".equals(order.status)) {
-            holder.tvStatus.setText("Status: Confirmed");
-            holder.tvStatus.setTextColor(android.graphics.Color.GREEN);
+        // --- UPDATED STATUS SYNC: Main Admin List ---
+        if ("Order confirmed by Cafe".equals(order.status) || "Seen".equals(order.status)) {
+            holder.tvStatus.setText("Confirmed");
+            holder.tvStatus.setTextColor(Color.GREEN);
         } else {
-            holder.tvStatus.setText("Status: Preparing...");
-            holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#B89860"));
+            holder.tvStatus.setText("Preparing...");
+            holder.tvStatus.setTextColor(Color.parseColor("#B89860")); // Brand Gold
         }
 
         holder.btnViewItems.setOnClickListener(v -> {
@@ -55,7 +58,7 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Or
         holder.btnDeleteOrder.setOnClickListener(v -> {
             FirebaseDatabase.getInstance(DB_URL).getReference("orders")
                     .child(order.orderId).removeValue()
-                    .addOnSuccessListener(aVoid -> Toast.makeText(v.getContext(), "Order Removed from Master List", Toast.LENGTH_SHORT).show());
+                    .addOnSuccessListener(aVoid -> Toast.makeText(v.getContext(), "Order History Removed", Toast.LENGTH_SHORT).show());
         });
     }
 

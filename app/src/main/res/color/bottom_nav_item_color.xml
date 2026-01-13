@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="#4E342E" /> <!-- Dark Brown for selected item -->
-    <item android:color="@android:color/white" /> <!-- White for unselected items -->
+    <!-- BLACK color when item is selected (for Gold Oval contrast) -->
+    <item android:color="@android:color/black" android:state_checked="true" />
+    <!-- WHITE color when item is not selected -->
+    <item android:color="@android:color/white" />
 </selector>

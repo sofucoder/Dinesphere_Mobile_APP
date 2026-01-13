@@ -3,8 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
+        android:name=".DinesphereApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -13,7 +18,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Dinesphere"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true">
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDrqjiwcchHFhh8ztuYh-zrnk5MieaWs8Y" />
 
         <activity
             android:name=".SplashActivity"
@@ -42,7 +52,20 @@
         <activity android:name=".AdminOrdersActivity" android:exported="false" />
         <activity android:name=".AdminOrderDetailActivity" android:exported="false" />
         <activity android:name=".AdminManageTablesActivity" android:exported="false" />
-        <activity android:name=".AdminFeedbackActivity" android:exported="false" /> <!-- NEW -->
+        <activity android:name=".AdminFeedbackActivity" android:exported="false" />
+        <activity android:name=".ChapaPaymentActivity" android:exported="false" />
+        <activity android:name=".MapPickerActivity" android:exported="false" />
+        
+        <!-- REGISTER MARKETING MANAGEMENT ACTIVITY -->
+        <activity android:name=".AdminManageMarketingActivity" android:exported="false" />
+
+        <service
+            android:name=".MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
     </application>
 

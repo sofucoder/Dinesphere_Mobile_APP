@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.widget.NestedScrollView;
@@ -11,6 +12,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -18,8 +24,11 @@ import java.util.TimerTask;
 
 public class AboutUsActivity extends AppCompatActivity {
 
-    private Timer galleryTimer;
     private RecyclerView galleryRecyclerView;
+    private GalleryAdapter galleryAdapter;
+    private List<GalleryImage> galleryList = new ArrayList<>();
+    private final String DB_URL = "https://dinesphere-20fee-default-rtdb.firebaseio.com/";
+    private Timer galleryTimer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,76 +37,78 @@ public class AboutUsActivity extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar_about);
         setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
 
-        // --- FANCY: Transparent Toolbar ---
         AppBarLayout appBarLayout = findViewById(R.id.appBarLayout_about);
-        appBarLayout.setBackgroundColor(Color.TRANSPARENT);
-
         NestedScrollView scrollView = findViewById(R.id.about_us_scrollview);
+
+        // --- TRANSPARENT TOOLBAR EFFECT ---
         scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
-            if (scrollY > 0) {
-                appBarLayout.setBackgroundColor(getResources().getColor(R.color.brand_gold));
-            } else {
-                appBarLayout.setBackgroundColor(Color.TRANSPARENT);
-            }
+            if (scrollY > 0) appBarLayout.setBackgroundColor(getResources().getColor(R.color.brand_gold));
+            else appBarLayout.setBackgroundColor(Color.TRANSPARENT);
         });
 
-        // --- Setup Gallery RecyclerView with SLOW SCROLL ---
+        // --- CIRCULAR GALLERY SETUP ---
         galleryRecyclerView = findViewById(R.id.galleryRecyclerView_about);
-        
-        // NEW: Using the custom SlowScroll manager to match the home page style
         SlowScrollLinearLayoutManager layoutManager = new SlowScrollLinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         galleryRecyclerView.setLayoutManager(layoutManager);
-
-        List<Integer> galleryImages = new ArrayList<>();
-        galleryImages.add(R.drawable.hero_bg);
-        galleryImages.add(R.drawable.hero_bg);
-        galleryImages.add(R.drawable.hero_bg);
-
-        GalleryAdapter galleryAdapter = new GalleryAdapter(galleryImages);
-        galleryRecyclerView.setAdapter(galleryAdapter);
         
-        // Start in the middle for infinite feel
-        galleryRecyclerView.scrollToPosition(Integer.MAX_VALUE / 2);
+        galleryAdapter = new GalleryAdapter(galleryList);
+        galleryRecyclerView.setAdapter(galleryAdapter);
 
-        // Add Perfect Snapping
+        // Snap helper for centering exactly one image
         LinearSnapHelper snapHelper = new LinearSnapHelper();
         snapHelper.attachToRecyclerView(galleryRecyclerView);
 
-        // Start Auto-Scrolling Carousel
-        startGalleryAutoScroll();
+        loadCloudGallery();
     }
 
-    private void startGalleryAutoScroll() {
+    private void loadCloudGallery() {
+        DatabaseReference galleryRef = FirebaseDatabase.getInstance(DB_URL).getReference("gallery");
+        galleryRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                galleryList.clear();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    GalleryImage img = ds.getValue(GalleryImage.class);
+                    if (img != null) galleryList.add(img);
+                }
+                galleryAdapter.notifyDataSetChanged();
+                
+                // Start circular logic
+                if (galleryList.size() > 0) {
+                    // Set starting position to middle for circular effect
+                    galleryRecyclerView.scrollToPosition(Integer.MAX_VALUE / 2 - ((Integer.MAX_VALUE / 2) % galleryList.size()));
+                    startAutoSlide();
+                }
+            }
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    private void startAutoSlide() {
+        if (galleryTimer != null) galleryTimer.cancel();
+        
         final Handler handler = new Handler(Looper.getMainLooper());
         final Runnable runnable = () -> {
             LinearLayoutManager layoutManager = (LinearLayoutManager) galleryRecyclerView.getLayoutManager();
             if (layoutManager != null) {
-                int currentPosition = layoutManager.findFirstCompletelyVisibleItemPosition();
-                if (currentPosition != RecyclerView.NO_POSITION) {
-                    galleryRecyclerView.smoothScrollToPosition(currentPosition + 1);
+                int current = layoutManager.findFirstCompletelyVisibleItemPosition();
+                if (current != RecyclerView.NO_POSITION) {
+                    galleryRecyclerView.smoothScrollToPosition(current + 1);
                 }
             }
         };
 
         galleryTimer = new Timer();
         galleryTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                handler.post(runnable);
-            }
-        }, 3000, 3500); 
+            @Override public void run() { handler.post(runnable); }
+        }, 3000, 4000); 
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (galleryTimer != null) {
-            galleryTimer.cancel();
-        }
+        if (galleryTimer != null) galleryTimer.cancel();
     }
 }

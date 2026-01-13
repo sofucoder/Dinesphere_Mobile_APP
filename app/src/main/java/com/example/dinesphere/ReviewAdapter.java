@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import java.util.List;
 
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewViewHolder> {
@@ -26,17 +27,30 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
 
     @Override
     public void onBindViewHolder(@NonNull ReviewViewHolder holder, int position) {
-        // Use modulo to loop through the list
+        if (reviewList == null || reviewList.isEmpty()) return;
+
+        // Use modulo to loop through the list for infinite scrolling
         Review review = reviewList.get(position % reviewList.size());
-        holder.reviewText.setText(String.format("\"%s\"", review.getReviewText()));
-        holder.customerName.setText(review.getCustomerName());
-        holder.customerImage.setImageResource(review.getCustomerImageResource());
+        
+        holder.reviewText.setText(String.format("\"%s\"", review.message));
+        holder.customerName.setText(review.customerName);
+
+        // --- NEW: Load Cloud Image using Glide ---
+        if (review.imageUrl != null && !review.imageUrl.isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(review.imageUrl)
+                    .placeholder(R.drawable.logo)
+                    .error(R.drawable.logo)
+                    .centerCrop()
+                    .into(holder.customerImage);
+        } else {
+            holder.customerImage.setImageResource(R.drawable.logo);
+        }
     }
 
     @Override
     public int getItemCount() {
-        // Return a large value to simulate infinite scrolling
-        return Integer.MAX_VALUE;
+        return (reviewList != null && !reviewList.isEmpty()) ? Integer.MAX_VALUE : 0;
     }
 
     static class ReviewViewHolder extends RecyclerView.ViewHolder {

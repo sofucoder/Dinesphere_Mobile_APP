@@ -1,19 +1,15 @@
 package com.example.dinesphere;
 
 public class Event {
-    private String title;
-    private int imageResource;
+    public String id;
+    public String title;
+    public String imageUrl;
 
-    public Event(String title, int imageResource) {
+    public Event() {}
+
+    public Event(String id, String title, String imageUrl) {
+        this.id = id;
         this.title = title;
-        this.imageResource = imageResource;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getImageResource() {
-        return imageResource;
+        this.imageUrl = imageUrl;
     }
 }

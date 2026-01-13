@@ -56,9 +56,19 @@
                         android:id="@+id/tvDetailOrderId"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Order #11"
+                        android:text="Order #..."
                         android:textColor="@color/brand_gold"
                         android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <!-- NEW STATUS LABEL -->
+                    <TextView
+                        android:id="@+id/tvDetailStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Preparing your food..."
+                        android:textColor="#B89860"
                         android:textStyle="bold" />
 
                     <TextView
@@ -66,28 +76,28 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Name: Sofonyas"
+                        android:text="Name: ..."
                         android:textColor="@android:color/white" />
 
                     <TextView
                         android:id="@+id/tvDetailPhone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Phone: 0926..."
+                        android:text="Phone: ..."
                         android:textColor="@android:color/white" />
 
                     <TextView
                         android:id="@+id/tvDetailAddress"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Address: Ethiopia"
+                        android:text="Address: ..."
                         android:textColor="@android:color/white" />
 
                     <TextView
                         android:id="@+id/tvDetailPayment"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Payment: Credit Card"
+                        android:text="Payment: ..."
                         android:textColor="@android:color/white" />
 
                     <TextView
@@ -95,7 +105,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Total: 300.00 Birr"
+                        android:text="Total: ..."
                         android:textColor="@color/brand_gold"
                         android:textSize="18sp"
                         android:textStyle="bold" />

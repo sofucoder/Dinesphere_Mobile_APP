@@ -1,25 +1,17 @@
 package com.example.dinesphere;
 
 public class Review {
-    private String reviewText;
-    private String customerName;
-    private int customerImageResource;
+    public String id;
+    public String message;
+    public String customerName;
+    public String imageUrl; // URL from cloud
 
-    public Review(String reviewText, String customerName, int customerImageResource) {
-        this.reviewText = reviewText;
+    public Review() {}
+
+    public Review(String id, String message, String customerName, String imageUrl) {
+        this.id = id;
+        this.message = message;
         this.customerName = customerName;
-        this.customerImageResource = customerImageResource;
-    }
-
-    public String getReviewText() {
-        return reviewText;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public int getCustomerImageResource() {
-        return customerImageResource;
+        this.imageUrl = imageUrl;
     }
 }

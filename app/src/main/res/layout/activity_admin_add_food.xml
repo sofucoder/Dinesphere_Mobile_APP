@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -75,13 +74,29 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:textColorHint="#CCCCCC"
-                app:helperText="Paste a direct link to an image (ending in .jpg or .png)"
-                app:helperTextTextColor="#AAAAAA">
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFoodImageUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Food Image URL"
+                    android:textColor="@android:color/white" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- CATEGORY DROPDOWN (NEW) -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
+                <AutoCompleteTextView
+                    android:id="@+id/etFoodCategory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Select Category"
+                    android:inputType="none"
                     android:textColor="@android:color/white" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -91,7 +106,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFoodName"
                     android:layout_width="match_parent"
@@ -105,7 +121,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFoodPrice"
                     android:layout_width="match_parent"
@@ -120,7 +137,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFoodDescription"
                     android:layout_width="match_parent"
@@ -134,7 +152,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                android:textColorHint="#CCCCCC">
+                android:textColorHint="#CCCCCC"
+                app:boxStrokeColor="@color/brand_gold">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCookingTime"
                     android:layout_width="match_parent"
@@ -147,7 +166,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveFood"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="55dp"
                 android:backgroundTint="@color/brand_gold"
                 android:text="Save Item"
                 android:textColor="@android:color/black"

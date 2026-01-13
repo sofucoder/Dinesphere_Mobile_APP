@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".OurMenuActivity">
+    android:layout_height="match_parent">
 
-    <!-- Background Image and Overlay -->
+    <!-- Background -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -15,37 +13,128 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#A0000000" />
+        android:background="#80000000" />
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout_menu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar_menu"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Our Menu"
+            app:titleTextColor="@android:color/white" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/transparent">
+        android:layout_below="@id/appBarLayout_menu"
+        android:orientation="vertical">
 
-        <com.google.android.material.appbar.AppBarLayout
-            android:id="@+id/appBarLayout_menu"
+        <!-- SEARCH BAR -->
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            app:elevation="0dp">
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar_menu"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:textColorHint="#CCCCCC"
+            app:boxStrokeColor="@color/brand_gold"
+            app:hintTextColor="@color/brand_gold"
+            app:startIconDrawable="@android:drawable/ic_menu_search"
+            app:startIconTint="@color/brand_gold"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusTopStart="12dp">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etMenuSearch"
                 android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:navigationIcon="@android:drawable/ic_menu_revert"
-                app:title="Our Menu"
-                app:titleTextColor="@android:color/white" />
+                android:layout_height="wrap_content"
+                android:hint="Search food..."
+                android:textColor="@android:color/white" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        </com.google.android.material.appbar.AppBarLayout>
+        <!-- CATEGORY BUTTONS (FIXED IN ONE ROW) -->
+        <LinearLayout
+            android:id="@+id/categoryContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="12dp"
+            android:weightSum="5">
+            
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="All"
+                android:textAlignment="center"
+                android:textColor="@android:color/white"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipStrokeWidth="0dp"
+                app:chipSurfaceColor="@android:color/transparent"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBreakfast"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Break"
+                android:textAlignment="center"
+                android:textColor="@android:color/white"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipStrokeWidth="0dp"
+                app:chipSurfaceColor="@android:color/transparent"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLunch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lunch"
+                android:textAlignment="center"
+                android:textColor="@android:color/white"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipStrokeWidth="0dp"
+                app:chipSurfaceColor="@android:color/transparent"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDinner"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Dinner"
+                android:textAlignment="center"
+                android:textColor="@android:color/white"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipStrokeWidth="0dp"
+                app:chipSurfaceColor="@android:color/transparent"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDrinks"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Drinks"
+                android:textAlignment="center"
+                android:textColor="@android:color/white"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipStrokeWidth="0dp"
+                app:chipSurfaceColor="@android:color/transparent"/>
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/menuRecyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="8dp"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+            android:paddingHorizontal="8dp" />
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
+    </LinearLayout>
 </RelativeLayout>
