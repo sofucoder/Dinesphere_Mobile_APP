@@ -50,7 +50,6 @@ public class MainActivity extends AppCompatActivity {
 
         checkNotificationPermission();
 
-        // --- GHOST STYLE NAVIGATION ---
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
         bottomNav.setItemActiveIndicatorEnabled(true);
         bottomNav.setItemActiveIndicatorColor(ColorStateList.valueOf(getResources().getColor(R.color.brand_gold)));
@@ -60,14 +59,11 @@ public class MainActivity extends AppCompatActivity {
 
         Cart.getInstance().initCloudCart(this);
 
-        // --- DYNAMIC RECYCLERVIEWS SETUP ---
         setupScrollingRecyclerView(findViewById(R.id.eventsRecyclerView), "events");
         setupScrollingRecyclerView(findViewById(R.id.reviewsRecyclerView), "reviews");
 
-        // --- FETCH CLOUD DATA ---
         loadMarketingData();
 
-        // Card Listeners
         findViewById(R.id.card_our_menu).setOnClickListener(v -> startActivity(new Intent(this, OurMenuActivity.class)));
         findViewById(R.id.card_specials).setOnClickListener(v -> startActivity(new Intent(this, SpecialsActivity.class)));
         findViewById(R.id.card_about_us).setOnClickListener(v -> startActivity(new Intent(this, AboutUsActivity.class)));
@@ -86,8 +82,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadMarketingData() {
         DatabaseReference db = FirebaseDatabase.getInstance(DB_URL).getReference();
-
-        // 1. Fetch Events
         db.child("events").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -101,7 +95,6 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
 
-        // 2. Fetch Reviews
         db.child("reviews").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -119,7 +112,6 @@ public class MainActivity extends AppCompatActivity {
     private void setupScrollingRecyclerView(RecyclerView recyclerView, String type) {
         SlowScrollLinearLayoutManager layoutManager = new SlowScrollLinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         recyclerView.setLayoutManager(layoutManager);
-        
         if (type.equals("events")) {
             eventAdapter = new EventAdapter(eventList);
             recyclerView.setAdapter(eventAdapter);
@@ -127,7 +119,6 @@ public class MainActivity extends AppCompatActivity {
             reviewAdapter = new ReviewAdapter(reviewList);
             recyclerView.setAdapter(reviewAdapter);
         }
-
         LinearSnapHelper snapHelper = new LinearSnapHelper();
         snapHelper.attachToRecyclerView(recyclerView);
         startCarouselScroll(recyclerView, type);

@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">dinesphere</string>
+    <string name="app_name">DineSphere</string>
+    <!-- CORRECT: Using the WEB Client ID (client_type 3) as required by Firebase Google Auth -->
+    <string name="default_web_client_id">952941719356-skpjesk494v375nu88j21fou4r9lqqp0.apps.googleusercontent.com</string>
 </resources>

@@ -4,7 +4,7 @@ public class Review {
     public String id;
     public String message;
     public String customerName;
-    public String imageUrl; // URL from cloud
+    public String imageUrl;
 
     public Review() {}
 

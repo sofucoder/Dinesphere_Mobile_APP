@@ -4,14 +4,16 @@ public class User {
     public String userId;
     public String fullName;
     public String email;
-    public String phone;
+    public String address;
+    public String securityPin; // NEW: 4-digit security pin
 
-    public User() {} // For Firebase
+    public User() {}
 
-    public User(String userId, String fullName, String email, String phone) {
+    public User(String userId, String fullName, String email, String address) {
         this.userId = userId;
         this.fullName = fullName;
         this.email = email;
-        this.phone = phone;
+        this.address = address;
+        this.securityPin = "none"; // Default
     }
 }

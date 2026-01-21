@@ -3,8 +3,10 @@ package com.example.dinesphere;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -29,6 +31,8 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import java.util.HashMap;
+import java.util.Map;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -54,8 +58,6 @@ public class LoginActivity extends AppCompatActivity {
         loadingDialog.setMessage("Verifying Identity...");
         loadingDialog.setCancelable(false);
 
-        // REMOVED: Secret long-press logic from logo for security
-
         editTextEmail = findViewById(R.id.editTextEmail);
         editTextPassword = findViewById(R.id.editTextPassword);
         buttonLogin = findViewById(R.id.buttonLogin);
@@ -80,14 +82,12 @@ public class LoginActivity extends AppCompatActivity {
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
 
         buttonLoginWithGoogle.setOnClickListener(v -> signInWithGoogle());
-
         textViewRegister.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class)));
     }
 
     private void showFancyForgotPasswordDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_Dinesphere_Dialog);
-        LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_forgot_password, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_forgot_password, null);
         builder.setView(dialogView);
         final AlertDialog dialog = builder.create();
         EditText emailInput = dialogView.findViewById(R.id.etForgotEmail);
@@ -108,12 +108,16 @@ public class LoginActivity extends AppCompatActivity {
         loadingDialog.show();
         mAuth.signInWithEmailAndPassword(email, password).addOnSuccessListener(authResult -> {
             FirebaseUser user = mAuth.getCurrentUser();
-            if (user != null && user.isEmailVerified()) {
-                handleSuccessfulAuth(user);
-            } else if (user != null) {
-                loadingDialog.dismiss();
-                Toast.makeText(this, "Please verify your email.", Toast.LENGTH_LONG).show();
-                mAuth.signOut();
+            if (user != null) {
+                user.reload().addOnSuccessListener(aVoid -> {
+                    if (user.isEmailVerified()) {
+                        checkUserPin(user);
+                    } else {
+                        loadingDialog.dismiss();
+                        Toast.makeText(this, "Please verify your email first.", Toast.LENGTH_LONG).show();
+                        mAuth.signOut();
+                    }
+                });
             }
         }).addOnFailureListener(e -> {
             loadingDialog.dismiss();
@@ -138,40 +142,111 @@ public class LoginActivity extends AppCompatActivity {
                     loadingDialog.show();
                     firebaseAuthWithGoogle(account.getIdToken());
                 }
-            } catch (ApiException e) {}
+            } catch (ApiException e) {
+                Log.e("GoogleLogin", "Error: " + e.getStatusCode());
+                Toast.makeText(this, "Connection failed", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
     private void firebaseAuthWithGoogle(String idToken) {
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
-        mAuth.signInWithCredential(credential).addOnSuccessListener(authResult -> handleSuccessfulAuth(mAuth.getCurrentUser()))
-                .addOnFailureListener(e -> {
-                    loadingDialog.dismiss();
-                    Toast.makeText(this, "Google Identity Failed", Toast.LENGTH_SHORT).show();
-                });
+        mAuth.signInWithCredential(credential).addOnSuccessListener(authResult -> {
+            FirebaseUser user = mAuth.getCurrentUser();
+            if (user != null) {
+                checkUserPin(user);
+            }
+        }).addOnFailureListener(e -> {
+            loadingDialog.dismiss();
+            Toast.makeText(this, "Identity Sync Failed", Toast.LENGTH_SHORT).show();
+        });
     }
 
-    private void handleSuccessfulAuth(FirebaseUser firebaseUser) {
-        if (firebaseUser == null) return;
+    private void checkUserPin(FirebaseUser firebaseUser) {
         String userId = firebaseUser.getUid();
         mDatabase.child("users").child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 User user = snapshot.getValue(User.class);
                 if (user == null) {
-                    user = new User(userId, firebaseUser.getDisplayName(), firebaseUser.getEmail(), "N/A");
-                    mDatabase.child("users").child(userId).setValue(user);
+                    // New user from Google
+                    final User newUser = new User(userId, firebaseUser.getDisplayName(), firebaseUser.getEmail(), "N/A");
+                    mDatabase.child("users").child(userId).setValue(newUser);
+                    loadingDialog.dismiss();
+                    showSetPinDialog(newUser);
+                } else if (user.securityPin == null || user.securityPin.equals("none")) {
+                    loadingDialog.dismiss();
+                    showSetPinDialog(user);
+                } else {
+                    loadingDialog.dismiss();
+                    showVerifyPinDialog(user);
                 }
-                SharedPreferences.Editor editor = getSharedPreferences("user_prefs", MODE_PRIVATE).edit();
-                editor.putString("user_full_name", user.fullName);
-                editor.putString("user_email", user.email);
-                editor.putBoolean("is_logged_in", true);
-                editor.apply();
-                loadingDialog.dismiss();
-                startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                finish();
             }
             @Override public void onCancelled(@NonNull DatabaseError error) { loadingDialog.dismiss(); }
         });
+    }
+
+    private void showSetPinDialog(final User user) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_Dinesphere_Dialog);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_set_pin, null);
+        builder.setView(dialogView);
+        final AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+
+        final EditText pinEt = dialogView.findViewById(R.id.etNewPin);
+        dialogView.findViewById(R.id.btnSavePin).setOnClickListener(v -> {
+            String pin = pinEt.getText().toString();
+            if (pin.length() == 4) {
+                user.securityPin = pin;
+                mDatabase.child("users").child(user.userId).child("securityPin").setValue(pin);
+                dialog.dismiss();
+                logSecurityAlert(user);
+                proceedToMain(user);
+            } else {
+                Toast.makeText(this, "Enter a 4-digit PIN", Toast.LENGTH_SHORT).show();
+            }
+        });
+        dialog.show();
+    }
+
+    private void showVerifyPinDialog(final User user) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_Dinesphere_Dialog);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_verify_pin, null);
+        builder.setView(dialogView);
+        final AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+
+        final EditText pinEt = dialogView.findViewById(R.id.etVerifyPin);
+        dialogView.findViewById(R.id.btnConfirmPin).setOnClickListener(v -> {
+            String pin = pinEt.getText().toString();
+            if (user.securityPin.equals(pin)) {
+                dialog.dismiss();
+                logSecurityAlert(user);
+                proceedToMain(user);
+            } else {
+                Toast.makeText(this, "Incorrect PIN", Toast.LENGTH_SHORT).show();
+            }
+        });
+        dialog.show();
+    }
+
+    private void logSecurityAlert(User user) {
+        // Record login info in database for security history
+        String device = Build.MANUFACTURER + " " + Build.MODEL;
+        Map<String, Object> alert = new HashMap<>();
+        alert.put("time", System.currentTimeMillis());
+        alert.put("device", device);
+        alert.put("status", "Successful Login");
+        mDatabase.child("security_logs").child(user.userId).push().setValue(alert);
+    }
+
+    private void proceedToMain(User user) {
+        SharedPreferences.Editor editor = getSharedPreferences("user_prefs", MODE_PRIVATE).edit();
+        editor.putString("user_full_name", user.fullName);
+        editor.putString("user_email", user.email);
+        editor.putBoolean("is_logged_in", true);
+        editor.apply();
+        startActivity(new Intent(LoginActivity.this, MainActivity.class));
+        finish();
     }
 }

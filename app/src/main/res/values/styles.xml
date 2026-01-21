@@ -1,17 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Dinesphere.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
-        <item name="android:windowBackground">@android:color/transparent</item>
-    </style>
-
-    <style name="App.Theme.Dropdown" parent="ThemeOverlay.MaterialComponents.Dark">
-        <item name="colorSurface">#333333</item> 
-    </style>
-
-    <!-- Updated Style for Bottom Navigation Text -->
-    <style name="BottomNav.TextStyle" parent="TextAppearance.AppCompat.Caption">
-        <item name="android:textSize">10sp</item>
-        <item name="android:textStyle">bold</item> <!-- Added Bold Style -->
-    </style>
-
+    <!-- Styles moved to themes.xml to avoid duplication -->
 </resources>

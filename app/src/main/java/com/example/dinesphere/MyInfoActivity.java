@@ -34,8 +34,9 @@ public class MyInfoActivity extends AppCompatActivity {
 
     private final String DB_URL = "https://dinesphere-20fee-default-rtdb.firebaseio.com/";
     private final String ADMIN_EMAIL = "dinesphere1@gmail.com";
-    private String userEmail;
+    private String userEmail, userId;
     private String cloudAdminPin = "";
+    private TextView tvLoginHistory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +46,7 @@ public class MyInfoActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar_my_info);
         setSupportActionBar(toolbar);
 
+        userId = FirebaseAuth.getInstance().getUid();
         fetchAdminPin();
 
         AppBarLayout appBarLayout = findViewById(R.id.appBarLayout_my_info);
@@ -56,6 +58,7 @@ public class MyInfoActivity extends AppCompatActivity {
 
         TextView userInfoName = findViewById(R.id.userInfoName);
         TextView userInfoEmail = findViewById(R.id.userInfoEmail);
+        tvLoginHistory = findViewById(R.id.tvLoginHistory);
         
         SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
         String fullName = prefs.getString("user_full_name", "DineSphere User");
@@ -63,6 +66,9 @@ public class MyInfoActivity extends AppCompatActivity {
 
         userInfoName.setText(fullName);
         userInfoEmail.setText(userEmail);
+
+        // --- FETCH SECURITY LOGS ---
+        loadSecurityLogs();
 
         Button btnAdminShortcut = findViewById(R.id.btnAdminShortcut);
         if (ADMIN_EMAIL.equalsIgnoreCase(userEmail)) {
@@ -85,14 +91,14 @@ public class MyInfoActivity extends AppCompatActivity {
             finish();
         });
 
-        // --- UNIFIED BOTTOM NAV: Oval, Black Icon, White Text ---
+        // --- UNIFIED BOTTOM NAV ---
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation_my_info);
         bottomNav.setItemActiveIndicatorEnabled(true);
         bottomNav.setItemActiveIndicatorColor(ColorStateList.valueOf(getResources().getColor(R.color.brand_gold)));
         bottomNav.setItemIconTintList(getResources().getColorStateList(R.color.bottom_nav_item_color)); 
         bottomNav.setItemTextColor(getResources().getColorStateList(R.color.bottom_nav_text_color));
         bottomNav.setLabelVisibilityMode(LabelVisibilityMode.LABEL_VISIBILITY_LABELED);
-        bottomNav.setSelectedItemId(R.id.nav_info); // SET SELECTED ITEM
+        bottomNav.setSelectedItemId(R.id.nav_info);
 
         bottomNav.setOnNavigationItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -102,6 +108,30 @@ public class MyInfoActivity extends AppCompatActivity {
             if (itemId == R.id.nav_delivery) { startActivity(new Intent(this, DeliveryActivity.class)); return true; }
             if (itemId == R.id.nav_summary) { startActivity(new Intent(this, PaymentSummaryActivity.class)); return true; }
             return false;
+        });
+    }
+
+    private void loadSecurityLogs() {
+        if (userId == null) return;
+        DatabaseReference logRef = FirebaseDatabase.getInstance(DB_URL).getReference("security_logs").child(userId);
+        
+        // Fetch last 5 login attempts
+        logRef.limitToLast(5).addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                StringBuilder history = new StringBuilder();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    String device = ds.child("device").getValue(String.class);
+                    Long time = ds.child("time").getValue(Long.class);
+                    if (device != null && time != null) {
+                        String dateStr = new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()).format(new Date(time));
+                        history.insert(0, "• " + device + "\n  " + dateStr + "\n\n");
+                    }
+                }
+                if (history.length() == 0) tvLoginHistory.setText("No recent activity recorded.");
+                else tvLoginHistory.setText(history.toString());
+            }
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
 

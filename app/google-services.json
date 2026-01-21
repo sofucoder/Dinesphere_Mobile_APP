@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "952941719356-n0fjc9i2pcb78mc32geu6qercel0gue8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.dinesphere",
+            "certificate_hash": "f6a6cc0b73d7d7289c39ced1e07e45252769d446"
+          }
+        },
+        {
           "client_id": "952941719356-ufj9fvvv9a4767j5ng54ovi5f6u2r3qq.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

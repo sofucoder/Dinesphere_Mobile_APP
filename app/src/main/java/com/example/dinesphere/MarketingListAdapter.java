@@ -65,8 +65,8 @@ public class MarketingListAdapter extends RecyclerView.Adapter<MarketingListAdap
         
         Glide.with(holder.itemView.getContext())
                 .load(url)
-                .placeholder(R.drawable.logo)
-                .error(R.drawable.logo)
+                .placeholder(R.drawable.app_logo)
+                .error(R.drawable.app_logo)
                 .centerCrop()
                 .into(holder.ivThumb);
 

@@ -16,6 +16,7 @@
         app:tint="@color/brand_gold" />
 
     <TextView
+        android:id="@+id/tvVerificationTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Verify Your Email"
@@ -24,6 +25,7 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/tvVerificationMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -37,7 +39,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
-        android:text="IMPORTANT: If you don't see it, please check your Spam or Junk folder."
+        android:text="IMPORTANT: If you don't see it, please check your Spam folder."
         android:textColor="#FF5555"
         android:gravity="center"
         android:textStyle="bold"
@@ -48,7 +50,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:backgroundTint="@color/brand_gold"
-        android:text="I Understand, Go to Login"
+        android:text="I Understand"
         android:textColor="@android:color/black"
         android:textStyle="bold" />
 

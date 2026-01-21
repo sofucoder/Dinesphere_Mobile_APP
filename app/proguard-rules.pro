@@ -1,21 +1,34 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Firebase Rules
+-keep class com.google.firebase.** { *; }
+-keep class com.google.android.gms.** { *; }
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Google Play Services & Auth (NEW: Crucial for identity sync)
+-keep class com.google.android.gms.auth.api.signin.** { *; }
+-keep class com.google.android.gms.common.api.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Glide Rules
+-keep public class * extends com.bumptech.glide.module.AppGlideModule
+-keep public class * extends com.bumptech.glide.module.LibraryGlideModule
+-keep class com.bumptech.glide.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# OkHttp Rules
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class okhttp3.** { *; }
+-keep interface okhttp3.** { *; }
+-dontwarn okhttp3.**
+
+# Your Data Models (CRITICAL: Do not shrink these)
+-keep class com.example.dinesphere.Food { *; }
+-keep class com.example.dinesphere.CartItem { *; }
+-keep class com.example.dinesphere.Order { *; }
+-keep class com.example.dinesphere.Review { *; }
+-keep class com.example.dinesphere.Event { *; }
+-keep class com.example.dinesphere.Chef { *; }
+-keep class com.example.dinesphere.GalleryImage { *; }
+-keep class com.example.dinesphere.User { *; }
+-keep class com.example.dinesphere.TableItem { *; }
+-keep class com.example.dinesphere.Reservation { *; }
+-keep class com.example.dinesphere.Feedback { *; }
+-keep class com.example.dinesphere.FoodItem { *; }

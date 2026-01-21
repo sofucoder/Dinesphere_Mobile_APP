@@ -39,12 +39,12 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
         if (review.imageUrl != null && !review.imageUrl.isEmpty()) {
             Glide.with(holder.itemView.getContext())
                     .load(review.imageUrl)
-                    .placeholder(R.drawable.logo)
-                    .error(R.drawable.logo)
+                    .placeholder(R.drawable.app_logo)
+                    .error(R.drawable.app_logo)
                     .centerCrop()
                     .into(holder.customerImage);
         } else {
-            holder.customerImage.setImageResource(R.drawable.logo);
+            holder.customerImage.setImageResource(R.drawable.app_logo);
         }
     }
 

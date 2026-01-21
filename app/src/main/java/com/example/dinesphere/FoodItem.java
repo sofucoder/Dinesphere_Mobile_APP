@@ -7,7 +7,7 @@ public class FoodItem {
     public String description;
     public String imageUrl;
     public int cookingTime;
-    public String category; // NEW: e.g., "Breakfast", "Main", "Drinks"
+    public String category;
 
     public FoodItem() {}
 

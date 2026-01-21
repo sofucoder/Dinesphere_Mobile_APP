@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <!-- Background Image and Overlay -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -17,7 +16,6 @@
         android:layout_height="match_parent"
         android:background="#A0000000" />
 
-    <!-- Bottom Navigation Bar -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
@@ -31,7 +29,6 @@
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu" />
 
-    <!-- Main Scrollable Content -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -44,7 +41,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- UPDATED: Using the new Gorgeous AI Logo -->
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/mainLogo"
                 android:layout_width="80dp"
@@ -55,7 +51,6 @@
                 app:civ_border_color="@color/brand_gold"
                 app:civ_border_width="2dp" />
 
-            <!-- Customer Reviews Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -74,7 +69,6 @@
                 android:paddingEnd="16dp"
                 android:clipToPadding="false"/>
 
-            <!-- Buttons Grid -->
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -185,7 +179,6 @@
 
             </GridLayout>
 
-            <!-- Upcoming Events Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
