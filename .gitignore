@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# --- SENSITIVE DATA HIDER ---
+dinesphere_key
+app/release/
+*.jks
+*.keystore
+google-services.json
